@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>End-of-Module Exam - Dr. El-Sayed El-Badawy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        header p { color: #7f8c8d; font-size: 0.9rem; margin-top: 5px; font-weight: 500; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; }
+        .btn:hover { transform: scale(1.05); }
+        .btn-yes { background: var(--success); }
+        .btn-no { background: var(--error); }
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-bottom: 10px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; width: 100%; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        .essay-area { width: 95%; height: 120px; padding: 10px; border: 2px solid #e0e0e0; border-radius: 10px; font-family: inherit; margin-bottom: 15px; resize: vertical; }
+        .model-answer-box { display: none; background: #e8f4f8; border-left: 4px solid var(--primary); padding: 15px; margin-top: 15px; text-align: left; border-radius: 8px; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; }
+        .self-grade-box { display: none; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; }
+        .screen { display: none; animation: fadeIn 0.5s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .progress-bar { width: 100%; height: 6px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; font-size: 0.9rem; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.85rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 20px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="80" alt="Icon"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Exam Loading...</h3>
+        <p>Part 1: 20 MCQs (30s each) <br> Part 2: 10 Written (90s each)</p>
+        <button class="btn" onclick="startQuiz()">Start Exam</button>
+    </div>
+
+    <div id="mcq-screen" class="screen">
+        <div class="badge">Part 1: MCQ</div>
+        <div class="progress-bar"><div id="progress-mcq" class="progress-fill"></div></div>
+        <div id="timer-mcq" style="color: var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        <div class="question-box" id="mcq-text"></div>
+        <div class="options" id="mcq-options"></div>
+        <div id="mcq-explanation" class="model-answer-box"></div>
+        <button id="next-mcq-btn" class="btn" style="display:none;" onclick="nextMCQ()">Next ➡️</button>
+    </div>
+
+    <div id="essay-screen" class="screen">
+        <div class="badge" id="essay-type-badge">Part 2: Written</div>
+        <div class="progress-bar"><div id="progress-essay" class="progress-fill"></div></div>
+        <div id="timer-essay" style="color: var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        <div class="question-box" id="essay-text"></div>
+        <textarea class="essay-area" placeholder="Type your answer here..."></textarea>
+        <button id="show-model-btn" class="btn" onclick="showModelAnswer()">👁️ Show Model Answer</button>
+        <div id="model-answer-display" class="model-answer-box">
+            <strong>📝 Model Answer:</strong><br>
+            <span id="model-text"></span>
+        </div>
+        <div id="self-grade-section" class="self-grade-box">
+            <p>Did you mention the key points?</p>
+            <button class="btn btn-yes" onclick="gradeEssay(true)">✅ Yes</button>
+            <button class="btn btn-no" onclick="gradeEssay(false)">❌ No</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size: 3rem; font-weight: bold; color: var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 15px; border-radius:20px; font-weight:700;" id="rank-text">Student</div>
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Result to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Forward your score now.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:20px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "General Concepts of Medical Parasitology and Parasitism";
+    
+    const mcqQuestions = [
+        { question: "A 10-year-old child presents with cylindrical creamy worms coming out of his nose. Pathologically, what is the habitat classification for this parasite?", options: ["Ectoparasite", "Endoparasite", "Temporary parasite", "Spurious parasite"], correct: 1, explanation: "Ascaris lumbricoides is an endoparasite as it lives within the host's body." },
+        { question: "A girl has insomnia due to perianal itching. Small tiny worms are found in her stool. Which specificity type best describes this parasite?", options: ["Accidental", "Facultative", "Specific", "Coprozoic"], correct: 2, explanation: "Enterobius vermicularis is specific to humans." },
+        { question: "Humans harbor the sexual maturity stage of a tapeworm in the small intestine. In this scenario, humans are the:", options: ["Intermediate host", "Reservoir host", "Definitive host", "Dead-end host"], correct: 2, explanation: "Definitive host harbors the adult sexual stage." },
+        { question: "Which host type harbors the parasite in an arrested state but ready to infect a suitable host?", options: ["Paratenic host", "Intermediate host", "Definitive host", "Dead-end host"], correct: 0, explanation: "Paratenic (transport) hosts harbor viable parasites in an arrested state." },
+        { question: "An animal harbors a parasite and acts as a continuous source of human infection. This defines a:", options: ["Definitive host", "Reservoir host", "Intermediate host", "Vector"], correct: 1, explanation: "Reservoir hosts maintain the parasite in nature." },
+        { question: "Zooanthroponosis refers to parasitic infections naturally maintained by:", options: ["Animals", "Humans", "Soil", "Insects"], correct: 1, explanation: "Zooanthroponosis is maintained by humans but can be transmitted to animals." },
+        { question: "A relationship where both organisms benefit and cannot survive separately is called:", options: ["Commensalism", "Mutualism", "Phoresis", "Parasitism"], correct: 1, explanation: "Mutualism involves mutual benefit and mandatory dependency." },
+        { question: "Plasmodium cannot complete its life-cycle without a host. This makes it a/an:", options: ["Facultative parasite", "Obligatory parasite", "Temporary parasite", "Accidental parasite"], correct: 1, explanation: "Obligatory parasites must have a host to reproduce." },
+        { question: "A parasite foreign to a host that passes through the gut without infection is a:", options: ["Spurious parasite", "Specific parasite", "Obligatory parasite", "Endoparasite"], correct: 0, explanation: "Coprozoic/Spurious parasites pass through without infecting." },
+        { question: "Which zoonosis involves more than one vertebrate species but no invertebrate host?", options: ["Metazoonosis", "Cyclozoonosis", "Saprozoonosis", "Direct zoonosis"], correct: 1, explanation: "Cyclozoonosis requires multiple vertebrates." },
+        { question: "Strongyloides stercoralis can live either freely or as a parasite. This is classified as:", options: ["Obligatory", "Facultative", "Accidental", "Temporary"], correct: 1, explanation: "Facultative parasites have both lifestyles." },
+        { question: "An arthropod that transmits a parasite from one host to another is a:", options: ["Vector", "Reservoir", "Intermediate host", "Paratenic host"], correct: 0, explanation: "Arthropod transmitters are called vectors." },
+        { question: "A mosquito feeding on a human and then leaving is an example of a/an:", options: ["Endoparasite", "Temporary parasite", "Specific parasite", "Coprozoic parasite"], correct: 1, explanation: "Temporary parasites visit hosts only for feeding." },
+        { question: "Zoonosis transmitted via soil or water is classified as:", options: ["Metazoonosis", "Saprozoonosis", "Direct zoonosis", "Cyclozoonosis"], correct: 1, explanation: "Saprozoonosis involves non-animal developmental sites." },
+        { question: "If an infection chain ends at a particular host because agents are not transmitted further, that host is:", options: ["Reservoir", "Intermediate", "Dead-end", "Paratenic"], correct: 2, explanation: "Dead-end hosts do not transmit the agent to others." },
+        { question: "Phoresis is characterized by:", options: ["Physiological dependence", "Mechanical carriage", "Mutual benefit", "Host suffering"], correct: 1, explanation: "Phoresis is purely mechanical carriage." },
+        { question: "Which parasite group includes Trematoda and Cestoda?", options: ["Nemathelminths", "Protozoa", "Platyhelminths", "Arthropods"], correct: 2, explanation: "Platyhelminths are the flat worms." },
+        { question: "Ascaris worms blocking the intestine represents which type of parasite?", options: ["Ectoparasite", "Endoparasite", "Temporary parasite", "Facultative parasite"], correct: 1, explanation: "Internal blockage occurs from endoparasites." },
+        { question: "The source of infection in Sylvatic zoonosis is:", options: ["Domestic animals", "Wild animals", "Soil", "Human carriers"], correct: 1, explanation: "Sylvatic refers to wild animal sources." },
+        { question: "Humans harbor the asexual stages of Malaria. In this case, humans are:", options: ["Definitive hosts", "Intermediate hosts", "Reservoirs", "Dead-ends"], correct: 1, explanation: "Malaria asexual multiplication occurs in the intermediate host (human)." }
+    ];
+
+    const essayQuestions = [
+        { question: "Case Study: A 10-year-old child suffers from abdominal diarrhea. The mother found a snake-like worm coming out of his nose. Diagnose the condition and classify the worm.", modelAnswer: "Diagnosis: Ascaris lumbricoides. \nClassification: Nemathelminths / Nematoda (Round worms).", type: "Clinical Case" },
+        { question: "Enumerate 3 classes of symbiotic relationships mentioned in the lecture.", modelAnswer: "1. Parasitism \n2. Commensalism \n3. Mutualism", type: "Enumerate" },
+        { question: "Case Study: A 6-year-old girl has perianal itching and insomnia. Tiny worms found but stool exam is negative for eggs. What is the diagnosis and its host specificity?", modelAnswer: "Diagnosis: Enterobius vermicularis (Pinworm). \nSpecificity: Specific parasite (affects humans only).", type: "Clinical Case" },
+        { question: "Enumerate 4 types of hosts based on parasite developmental stages.", modelAnswer: "1. Definitive Host \n2. Intermediate Host \n3. Reservoir Host \n4. Paratenic Host", type: "Enumerate" },
+        { question: "Clinical Scenario: A patient consumes animal liver containing eggs which then appear in stool without infection. Define this parasitic condition.", modelAnswer: "Condition: Coprozoic (Spurious) Parasite. \nDefinition: A parasite foreign to the host passing through without infection.", type: "Clinical Case" },
+        { question: "Enumerate the two classes of Zoonosis according to the source of infection.", modelAnswer: "1. Sylvatic Zoonosis (Wild animals) \n2. Domestic Zoonosis (Domestic animals)", type: "Enumerate" },
+        { question: "Explain why Strongyloides stercoralis is considered a facultative parasite.", modelAnswer: "Because it can live either freely (soil/water) or as a parasite in hosts when environmental conditions are unfavorable.", type: "Give Reason" },
+        { question: "Enumerate the 3 major animal groups studied in Medical Parasitology.", modelAnswer: "1. Parasitic helminths (worms) \n2. Parasitic protozoa \n3. Arthropods (vectors/disease causes)", type: "Enumerate" },
+        { question: "Define Zoonoses and differentiate between Anthropozoonosis and Zooanthroponosis.", modelAnswer: "Zoonoses: Diseases transmitted between animals and humans. \nAnthropozoonosis: Maintained by animals, transmissible to man. \nZooanthroponosis: Maintained by man, transmissible to animals.", type: "Definition" },
+        { question: "Enumerate the 3 types of Platyhelminths/Nemathelminths classes mentioned.", modelAnswer: "1. Class Trematoda \n2. Class Cestoda \n3. Class Nematoda", type: "Enumerate" }
+    ];
+
+    let currentMCQIndex = 0; let currentEssayIndex = 0; let score = 0; let timer;
+    const totalQuestions = mcqQuestions.length + essayQuestions.length;
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() { document.getElementById('start-screen').classList.remove('active'); loadMCQ(); }
+    function loadMCQ() {
+        if(currentMCQIndex >= mcqQuestions.length) { loadEssay(); return; }
+        document.getElementById('mcq-screen').classList.add('active');
+        resetState('mcq');
+        const q = mcqQuestions[currentMCQIndex];
+        document.getElementById('mcq-text').innerText = (currentMCQIndex + 1) + ". " + q.question;
+        document.getElementById('progress-mcq').style.width = ((currentMCQIndex / mcqQuestions.length) * 100) + "%";
+        const container = document.getElementById('mcq-options'); container.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button'); btn.innerText = opt; btn.className = 'option-btn';
+            btn.onclick = () => checkMCQ(idx, btn); container.appendChild(btn);
+        });
+        startTimer('mcq', 30);
+    }
+    function checkMCQ(idx, btn) {
+        clearInterval(timer); const q = mcqQuestions[currentMCQIndex]; const btns = document.querySelectorAll('.option-btn');
+        if(idx === q.correct) { btn.classList.add('correct'); score++; playSound('correct'); } else { btn.classList.add('wrong'); btns[q.correct].classList.add('correct'); playSound('wrong'); }
+        btns.forEach(b => b.classList.add('disabled'));
+        document.getElementById('mcq-explanation').innerHTML = "💡 " + q.explanation;
+        document.getElementById('mcq-explanation').style.display = 'block'; document.getElementById('next-mcq-btn').style.display = 'inline-block';
+    }
+    function nextMCQ() { currentMCQIndex++; loadMCQ(); }
+    function loadEssay() {
+        if(currentEssayIndex >= essayQuestions.length) { showResults(); return; }
+        document.getElementById('mcq-screen').classList.remove('active'); document.getElementById('essay-screen').classList.add('active');
+        resetState('essay'); const q = essayQuestions[currentEssayIndex];
+        document.getElementById('essay-type-badge').innerText = "Part 2: " + q.type;
+        document.getElementById('essay-text').innerText = (mcqQuestions.length + currentEssayIndex + 1) + ". " + q.question;
+        document.querySelector('.essay-area').value = ""; document.getElementById('progress-essay').style.width = ((currentEssayIndex / essayQuestions.length) * 100) + "%";
+        startTimer('essay', 90);
+    }
+    function showModelAnswer() { clearInterval(timer); const q = essayQuestions[currentEssayIndex]; document.getElementById('model-text').innerText = q.modelAnswer; document.getElementById('model-answer-display').style.display = 'block'; document.getElementById('self-grade-section').style.display = 'block'; document.getElementById('show-model-btn').style.display = 'none'; }
+    function gradeEssay(isCorrect) { if(isCorrect) { score++; playSound('correct'); } else { playSound('wrong'); } currentEssayIndex++; loadEssay(); }
+    function startTimer(type, seconds) {
+        let timeLeft = seconds; const timerEl = document.getElementById(type === 'mcq' ? 'timer-mcq' : 'timer-essay'); timerEl.innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => { timeLeft--; timerEl.innerText = `⏳ ${timeLeft}s`; if(timeLeft <= 0) { clearInterval(timer); if(type === 'mcq') document.getElementById('next-mcq-btn').style.display = 'inline-block'; else showModelAnswer(); } }, 1000);
+    }
+    function resetState(type) { clearInterval(timer); if(type === 'mcq') { document.getElementById('next-mcq-btn').style.display = 'none'; document.getElementById('mcq-explanation').style.display = 'none'; } else { document.getElementById('model-answer-display').style.display = 'none'; document.getElementById('self-grade-section').style.display = 'none'; document.getElementById('show-model-btn').style.display = 'inline-block'; } }
+    function playSound(type) { const id = type === 'correct' ? 'sound-correct' : 'sound-wrong'; document.getElementById(id).play().catch(e=>{}); }
+    function showResults() {
+        document.getElementById('essay-screen').classList.remove('active'); document.getElementById('result-screen').classList.add('active');
+        const percentage = Math.round((score / totalQuestions) * 100); document.getElementById('final-score').innerText = percentage + "%";
+        let rank = "Fail"; if (percentage >= 90) rank = "Excellent 🌟"; else if (percentage >= 80) rank = "Very Good 👏"; else if (percentage >= 65) rank = "Good 👍"; else if (percentage >= 50) rank = "Pass 😐";
+        document.getElementById('rank-text').innerText = rank;
+        const msg = `Exam Result: ${percentage}% (${score}/${totalQuestions})`; const encoded = encodeURIComponent(msg);
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encoded}`; document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encoded}`;
+    }
+</script>
+</body>
+</html>
